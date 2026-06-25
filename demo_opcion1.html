@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BD CAPITAL - Sistema BRS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        /* Estilo para drag & drop */
+        .drag-over { background-color: #eff6ff; border-color: #3b82f6; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800">
+
+    <nav class="bg-blue-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-building-columns text-2xl mr-3"></i>
+                    <span class="font-bold text-xl tracking-wider">BD CAPITAL</span>
+                    <span class="ml-2 text-sm text-blue-200 border-l border-blue-400 pl-2">Portal BRS</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-sm mr-4">Hola, Usuario TI</span>
+                    <div class="bg-blue-700 p-2 rounded-full"><i class="fa-solid fa-user-gear"></i></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div id="vista-dashboard" class="fade-in block">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold text-slate-800">Requerimientos de Sistemas (BRS)</h1>
+                <button onclick="prepararNuevoBRS()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium shadow-sm transition flex items-center">
+                    <i class="fa-solid fa-plus mr-2"></i> Nuevo BRS
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-sm uppercase tracking-wider">
+                                <th class="p-4 font-semibold">Nro Solicitud</th>
+                                <th class="p-4 font-semibold">Fecha</th>
+                                <th class="p-4 font-semibold">Sistema</th>
+                                <th class="p-4 font-semibold">Solicitante</th>
+                                <th class="p-4 font-semibold">Requerimiento</th>
+                                <th class="p-4 font-semibold text-center">Estado</th>
+                                <th class="p-4 font-semibold text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-dashboard-body" class="text-sm divide-y divide-slate-100">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="vista-formulario" class="fade-in hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-800 flex items-center">
+                    <button onclick="toggleVistas('dashboard')" class="text-slate-400 hover:text-blue-600 mr-3 transition"><i class="fa-solid fa-arrow-left"></i></button>
+                    <span id="form-titulo">Nuevo Requerimiento</span>
+                </h2>
+                <span id="form-estado-badge" class="bg-slate-200 text-slate-600 px-3 py-1 rounded-md text-sm font-semibold">Borrador</span>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-bold text-blue-900 mb-4 border-b pb-2"><i class="fa-solid fa-address-card mr-2"></i> 1. Datos Generales e Identificación</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Tipo de Requerimiento</label>
+                            <select id="form-tipo" class="w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="Mejora al Sistema">Mejora al Sistema</option>
+                                <option value="Nueva Funcionalidad">Nueva Funcionalidad</option>
+                                <option value="Corrección">Corrección</option>
+                                <option value="Nuevo Módulo">Nuevo Módulo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Sede</label>
+                            <input type="text" id="form-sede" value="Central" class="w-full border border-slate-300 rounded-lg p-2 bg-slate-50" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Área Solicitante</label>
+                            <input type="text" id="form-area" class="w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Nombre del Solicitante</label>
+                            <input type="text" id="form-solicitante" class="w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                            <input type="email" id="form-email" class="w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 relative overflow-hidden">
+                    <h3 class="text-lg font-bold text-blue-900 mb-4 border-b pb-2"><i class="fa-solid fa-file-lines mr-2"></i> 2. Descripción del Requerimiento</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Sistema Afectado</label>
+                            <select id="form-sistemaId" class="w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Nombre del Requerimiento</label>
+                            <input type="text" id="form-nombreReq" class="w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Detalles Específicos del Requerimiento</label>
+                        <textarea id="form-prompt" rows="4" placeholder="Describe el requerimiento detalladamente..." class="w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none resize-none"></textarea>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Documentación de Respaldo (Opcional)</label>
+                        <div id="dropzone" class="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center hover:bg-slate-50 transition cursor-pointer" onclick="document.getElementById('form-archivos').click()">
+                            <i class="fa-solid fa-cloud-arrow-up text-3xl text-blue-400 mb-2"></i>
+                            <p class="text-sm text-slate-600">Arrastra tus archivos aquí o <span class="text-blue-600 font-semibold">haz clic para explorar</span></p>
+                            <p class="text-xs text-slate-400 mt-1">Soporta: PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, TXT, JPG, PNG</p>
+                            <input type="file" id="form-archivos" class="hidden" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*" onchange="manejarArchivosSeleccionados(event)">
+                        </div>
+                        <div id="lista-archivos" class="flex flex-wrap gap-2 mt-3 empty:hidden"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-bold text-blue-900 mb-4 border-b pb-2"><i class="fa-solid fa-users-gear mr-2"></i> 3. Áreas Involucradas en la Validación</h3>
+                    <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="p-3 font-semibold border-b">Área</th>
+                                    <th class="p-3 font-semibold border-b text-center">Aplica (S/N)</th>
+                                    <th class="p-3 font-semibold border-b">Responsable</th>
+                                    <th class="p-3 font-semibold border-b">Cargo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-validaciones-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-200">
+                    <button type="button" onclick="toggleVistas('dashboard')" class="px-5 py-2.5 rounded-lg font-medium text-slate-600 hover:bg-slate-100 transition border border-slate-300">Cancelar</button>
+                    <button type="button" class="px-5 py-2.5 rounded-lg font-medium text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm">Guardar Cambios</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. DATA EN FORMATO JSON (Simulación de BD completa)
+        // ==========================================
+
+        const dbSistemas = [
+            { id: 1, nombre: "SIF" },
+            { id: 2, nombre: "SOTI" }
+        ];
+
+        const dbDetallesBRS = {
+            101: { brs_cabecera: { id: 101, nroSolicitud: "BRS-2024-001", fechaRegistro: "19/12/2024", sistemaId: 2, tipoRequerimiento: "Mejora al Sistema", sede: "Central", areaSolicitante: "Contabilidad", nombreSolicitante: "SAENZ ANGEL", emailSolicitante: "jsaenz@bdcapital.pe", nombreRequerimiento: "Mejora a la configuración de EEFF", promptUsuario: "Se requiere que las modificaciones en la sección 'Configuración' de los EEFF puedan ser modificadas sin necesidad de abrir y cerrar el periodo.", estado: "Conforme" }, brs_validaciones: [ { area: "OPERACIONES", aplica: false, responsable: "Victor Torres Gomez", cargo: "VP" }, { area: "CONTABILIDAD", aplica: true, responsable: "Diego Alvizuri Marin", cargo: "VP" } ] },
+            102: { brs_cabecera: { id: 102, nroSolicitud: "BRS-2026-042", fechaRegistro: "25/04/2026", sistemaId: 1, tipoRequerimiento: "Nuevo Módulo", sede: "Central", areaSolicitante: "Contabilidad", nombreSolicitante: "ALVIZURI DIEGO", emailSolicitante: "dalvizuri@bdcapital.pe", nombreRequerimiento: "Cálculo de comisiones ST y facturación", promptUsuario: "1. Se requiere que el sistema genere el cálculo de comisiones ST. \n2. Se requiere un módulo de facturación en Contabilidad con conexión a Nubefact.", estado: "Pendiente" }, brs_validaciones: [ { area: "OPERACIONES", aplica: false, responsable: "Victor Torres Gomez", cargo: "VP" }, { area: "CONTABILIDAD", aplica: true, responsable: "Diego Alvizuri Marin", cargo: "VP" } ] },
+            103: { brs_cabecera: { id: 103, nroSolicitud: "BRS-2026-015", fechaRegistro: "21/01/2026", sistemaId: 2, tipoRequerimiento: "Mejora al Sistema", sede: "Central", areaSolicitante: "Operaciones", nombreSolicitante: "Giancarlo Aparicio Cáceres", emailSolicitante: "gaparicio@bdcapital.pe", nombreRequerimiento: "Cronograma cupon cero", promptUsuario: "En los módulos de Activos Titulizados/Bonos, a la hora de generar un nuevo Cronograma, queremos crear un botón SI/NO para agregar una tasa de 0%.", estado: "Borrador" }, brs_validaciones: [ { area: "OPERACIONES", aplica: true, responsable: "Victor", cargo: "Head" }, { area: "CONTABILIDAD", aplica: true, responsable: "Diego", cargo: "Head" } ] }
+        };
+
+        const dbDashboardData = Object.values(dbDetallesBRS).map(item => ({
+            id: item.brs_cabecera.id, nroSolicitud: item.brs_cabecera.nroSolicitud, fecha: item.brs_cabecera.fechaRegistro, sistema: item.brs_cabecera.sistemaId === 1 ? "SIF" : "SOTI", solicitante: item.brs_cabecera.nombreSolicitante, requerimiento: item.brs_cabecera.nombreRequerimiento, estado: item.brs_cabecera.estado
+        }));
+
+        const plantillaValidacionesVacia = [
+            { area: "OPERACIONES", aplica: false, responsable: "", cargo: "" },
+            { area: "TESORERÍA", aplica: false, responsable: "", cargo: "" },
+            { area: "CONTABILIDAD", aplica: false, responsable: "", cargo: "" }
+        ];
+
+        // Estado global para los archivos
+        let archivosAdjuntos = [];
+
+        // ==========================================
+        // 2. LÓGICA DE INTERFAZ
+        // ==========================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarSistemasSelect();
+            renderDashboard();
+            configurarDragAndDrop();
+        });
+
+        function getEstadoConfig(estado) {
+            if (estado === 'Conforme') return 'bg-green-100 text-green-800 border-green-200';
+            if (estado === 'Pendiente') return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+            return 'bg-slate-200 text-slate-700 border-slate-300';
+        }
+
+        function cargarSistemasSelect() {
+            const select = document.getElementById('form-sistemaId');
+            select.innerHTML = dbSistemas.map(s => `<option value="${s.id}">${s.nombre}</option>`).join('');
+        }
+
+        function renderDashboard() {
+            const tbody = document.getElementById('tabla-dashboard-body');
+            tbody.innerHTML = dbDashboardData.map(item => `
+                <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                    <td class="p-4 font-medium text-blue-600">${item.nroSolicitud}</td>
+                    <td class="p-4 text-slate-500">${item.fecha}</td>
+                    <td class="p-4"><span class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-xs font-bold">${item.sistema}</span></td>
+                    <td class="p-4">${item.solicitante}</td>
+                    <td class="p-4 truncate max-w-xs" title="${item.requerimiento}">${item.requerimiento}</td>
+                    <td class="p-4 text-center">
+                        <span class="${getEstadoConfig(item.estado)} border px-3 py-1 rounded-full text-xs font-semibold">
+                            ${item.estado}
+                        </span>
+                    </td>
+                    <td class="p-4 text-center">
+                        <button onclick="editarBRS(${item.id})" class="bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white p-2 rounded transition shadow-sm" title="Editar BRS">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editarBRS(id) {
+            const dataCompleta = dbDetallesBRS[id];
+            if(dataCompleta) {
+                llenarFormulario(dataCompleta);
+                toggleVistas('form');
+            }
+        }
+
+        function prepararNuevoBRS() {
+            document.getElementById('form-titulo').innerText = "Nuevo Requerimiento";
+            document.getElementById('form-estado-badge').innerText = "Borrador";
+            document.getElementById('form-estado-badge').className = "bg-slate-200 text-slate-600 px-3 py-1 rounded-md text-sm font-semibold";
+            
+            document.querySelectorAll('input:not(#form-sede), textarea').forEach(el => el.value = '');
+            
+            archivosAdjuntos = [];
+            renderizarListaArchivos();
+            
+            renderTablaValidaciones(plantillaValidacionesVacia);
+            toggleVistas('form');
+        }
+
+        function llenarFormulario(data) {
+            const cab = data.brs_cabecera;
+            
+            document.getElementById('form-titulo').innerText = `Edición: ${cab.nroSolicitud}`;
+            document.getElementById('form-estado-badge').innerText = cab.estado;
+            document.getElementById('form-estado-badge').className = `${getEstadoConfig(cab.estado)} px-3 py-1 rounded-md text-sm font-semibold`;
+            
+            document.getElementById('form-tipo').value = cab.tipoRequerimiento;
+            document.getElementById('form-area').value = cab.areaSolicitante;
+            document.getElementById('form-solicitante').value = cab.nombreSolicitante;
+            document.getElementById('form-email').value = cab.emailSolicitante;
+            document.getElementById('form-sistemaId').value = cab.sistemaId;
+            document.getElementById('form-nombreReq').value = cab.nombreRequerimiento;
+            document.getElementById('form-prompt').value = cab.promptUsuario;
+
+            archivosAdjuntos = []; 
+            renderizarListaArchivos();
+
+            renderTablaValidaciones(data.brs_validaciones);
+        }
+
+        function renderTablaValidaciones(validaciones) {
+            const tbody = document.getElementById('tabla-validaciones-body');
+            tbody.innerHTML = validaciones.map((val, index) => `
+                <tr class="${index % 2 !== 0 ? 'bg-slate-50' : ''} hover:bg-slate-100 transition">
+                    <td class="p-3 border-b font-medium text-slate-700">${val.area}</td>
+                    <td class="p-3 border-b text-center">
+                        <select class="border border-slate-300 rounded p-1 bg-white focus:ring-blue-500">
+                            <option ${val.aplica ? 'selected' : ''}>SÍ</option>
+                            <option ${!val.aplica ? 'selected' : ''}>NO</option>
+                        </select>
+                    </td>
+                    <td class="p-3 border-b">
+                        <input type="text" value="${val.responsable}" class="w-full border-b border-transparent hover:border-slate-300 focus:border-blue-500 outline-none bg-transparent">
+                    </td>
+                    <td class="p-3 border-b">
+                        <input type="text" value="${val.cargo}" class="w-full border-b border-transparent hover:border-slate-300 focus:border-blue-500 outline-none bg-transparent">
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleVistas(vista) {
+            const dashboard = document.getElementById('vista-dashboard');
+            const formulario = document.getElementById('vista-formulario');
+            
+            if (vista === 'form') {
+                dashboard.classList.add('hidden');
+                formulario.classList.remove('hidden');
+            } else {
+                formulario.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+            }
+        }
+
+        // ==========================================
+        // 3. LÓGICA DE ARCHIVOS
+        // ==========================================
+
+        function configurarDragAndDrop() {
+            const dropzone = document.getElementById('dropzone');
+            
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('drag-over');
+            });
+
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('drag-over');
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('drag-over');
+                if (e.dataTransfer.files.length) {
+                    procesarNuevosArchivos(e.dataTransfer.files);
+                }
+            });
+        }
+
+        function manejarArchivosSeleccionados(event) {
+            if(event.target.files.length) {
+                procesarNuevosArchivos(event.target.files);
+            }
+        }
+
+        function procesarNuevosArchivos(files) {
+            Array.from(files).forEach(file => {
+                archivosAdjuntos.push(file);
+            });
+            renderizarListaArchivos();
+        }
+
+        function eliminarArchivo(index) {
+            archivosAdjuntos.splice(index, 1);
+            renderizarListaArchivos();
+        }
+
+        function renderizarListaArchivos() {
+            const contenedor = document.getElementById('lista-archivos');
+            contenedor.innerHTML = archivosAdjuntos.map((file, index) => {
+                let icono = 'fa-file';
+                if(file.name.includes('.pdf')) icono = 'fa-file-pdf text-red-500';
+                else if(file.name.includes('.xls')) icono = 'fa-file-excel text-green-500';
+                else if(file.name.includes('.doc')) icono = 'fa-file-word text-blue-500';
+                else if(file.name.includes('.png') || file.name.includes('.jpg')) icono = 'fa-image text-purple-500';
+
+                return `
+                <div class="flex items-center bg-slate-100 border border-slate-200 rounded-full px-3 py-1 text-sm text-slate-700 shadow-sm fade-in">
+                    <i class="fa-solid ${icono} mr-2"></i>
+                    <span class="truncate max-w-[150px]" title="${file.name}">${file.name}</span>
+                    <button onclick="eliminarArchivo(${index}); event.stopPropagation();" class="ml-2 text-slate-400 hover:text-red-500 transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `}).join('');
+        }
+    </script>
+</body>
+</html>

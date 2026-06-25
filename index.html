@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Propuesta IA para Generación de BRS - BDCAPITAL</title>
+  <style>
+    :root {
+      --primary: #1f3b57;
+      --secondary: #f59e0b;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --green: #16a34a;
+      --red: #dc2626;
+      --blue: #2563eb;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #0f172a);
+      color: white;
+      padding: 42px 60px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.2;
+    }
+
+    header p {
+      margin-top: 14px;
+      font-size: 18px;
+      max-width: 980px;
+      color: #e5e7eb;
+    }
+
+    main {
+      padding: 32px 60px 50px;
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: -58px;
+      margin-bottom: 28px;
+    }
+
+    .metric {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      border: 1px solid var(--border);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 28px;
+      color: var(--primary);
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin: 18px 0 22px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .tab:hover, .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .panel {
+      display: none;
+      background: white;
+      border-radius: 18px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+    }
+
+    .panel.active { display: block; }
+
+    .panel h2 {
+      margin-top: 0;
+      color: var(--primary);
+      font-size: 28px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .box h3 {
+      margin-top: 0;
+      color: var(--primary);
+    }
+
+    ul { padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    .good li::marker { color: var(--green); }
+    .bad li::marker { color: var(--red); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th {
+      background: var(--primary);
+      color: white;
+      text-align: left;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    tr:hover td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .low { background: #dcfce7; color: #166534; }
+    .medium { background: #fef3c7; color: #92400e; }
+    .high { background: #fee2e2; color: #991b1b; }
+    .blue { background: #dbeafe; color: #1e40af; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .option-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .option-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    .option-card h3 {
+      margin-top: 0;
+      color: var(--primary);
+    }
+
+    .recommendation {
+      margin-top: 28px;
+      padding: 26px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff7ed, #ffffff);
+      border: 2px solid #fed7aa;
+    }
+
+    .recommendation h2 {
+      color: #9a3412;
+      margin-top: 0;
+    }
+
+    .architecture {
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 18px;
+      border-radius: 14px;
+      font-family: Consolas, monospace;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px;
+      font-size: 13px;
+    }
+
+
+    .calculator {
+      margin-top: 24px;
+      padding: 24px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .calc-field label {
+      display: block;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .calc-field input, .calc-field select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: white;
+    }
+
+    .calc-results {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .calc-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .calc-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .calc-card strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+
+    .demo-btn {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 12px 22px;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: 0.2s;
+      box-shadow: 0 6px 14px rgba(31, 59, 87, 0.22);
+    }
+
+    .demo-btn:hover {
+      background: #2d5c87;
+      transform: translateY(-2px);
+    }
+
+    .demo-btn.secondary {
+      background: var(--secondary);
+      color: #1f2937;
+    }
+
+    .demo-actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .calc-grid, .calc-results { grid-template-columns: 1fr; }
+    }
+
+
+    .demo-btn {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 12px 22px;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: 0.2s;
+      box-shadow: 0 6px 14px rgba(31, 59, 87, 0.22);
+    }
+
+    .demo-btn:hover {
+      background: #2d5c87;
+      transform: translateY(-2px);
+    }
+
+    .demo-btn.secondary {
+      background: var(--secondary);
+      color: #1f2937;
+    }
+
+    .demo-actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      header, main { padding-left: 22px; padding-right: 22px; }
+      .summary, .cards, .grid-2 { grid-template-columns: 1fr; }
+      header h1 { font-size: 26px; }
+      .summary { margin-top: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Implementación de Inteligencia Artificial para Generación Automática de BRS</h1>
+    <p>Propuesta ejecutiva y técnica para BDCAPITAL: evaluación de seguridad, costos, tiempo de implementación y escalabilidad.</p>
+  </header>
+
+  <main>
+    <section class="summary">
+      <div class="metric"><strong>3</strong><span>Alternativas progresivas</span></div>
+      <div class="metric"><strong>IA</strong><span>Plataforma corporativa</span></div>
+      <div class="metric"><strong>BRS</strong><span>Generación documental</span></div>
+      <div class="metric"><strong>On-Premise</strong><span>Información protegida</span></div>
+    </section>
+
+    <section class="cards">
+      <div class="option-card" onclick="showPanel('op1')">
+        <h3>Opción 1</h3>
+        <p><b>Sistema generador sin IA</b></p>
+        <p>Sistema interno basado en formularios, plantillas y flujos de aprobación.</p>
+        <span class="badge blue">Control interno</span>
+        <div><a href="demo_opcion1.html" class="demo-btn" target="_blank">Ver Demo</a></div>
+      </div>
+      <div class="option-card" onclick="showPanel('op2')">
+        <h3>Opción 2</h3>
+        <p><b>APIs en la nube</b></p>
+        <p>Mayor control, pero con costos recurrentes por tokens.</p>
+        <span class="badge medium">Costo recurrente</span>
+        <div><a href="demo_opcion2.html" class="demo-btn" target="_blank">Ver Demo</a></div>
+      </div>
+      <div class="option-card" onclick="showPanel('op3')">
+        <h3>Opción 3</h3>
+        <p><b>LLM local On-Premise</b></p>
+        <p>Máxima privacidad y escalabilidad corporativa.</p>
+        <span class="badge low">Recomendada</span>
+        <div><a href="demo_opcion3.html" class="demo-btn" target="_blank">Ver Demo</a></div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showPanel('op1')">Opción 1</button>
+      <button class="tab" onclick="showPanel('op2')">Opción 2</button>
+      <button class="tab" onclick="showPanel('op3')">Opción 3</button>
+      <button class="tab" onclick="showPanel('comparativo')">Comparativo</button>
+    </div>
+
+    <section id="op1" class="panel active">
+      <h2>Opción 1: Generador de BRS Tradicional sin IA</h2>
+      <p>Consiste en desarrollar un sistema interno tradicional para la elaboración de documentos BRS. El aplicativo permitiría registrar la información mediante formularios estructurados, seleccionar plantillas predefinidas, adjuntar evidencias, controlar aprobaciones y generar el documento final en formato Word o PDF.</p>
+
+      <div class="architecture">
+        Usuario → Sistema Generador de BRS → Formularios y Plantillas → Flujo de Aprobación → Documento Word/PDF
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h3>Componentes principales</h3>
+          <ul>
+            <li>Registro de solicitud o requerimiento.</li>
+            <li>Formulario estructurado para alcance, reglas, actores, pantallas y validaciones.</li>
+            <li>Plantillas BRS parametrizables por sistema o módulo.</li>
+            <li>Adjunto de capturas, diagramas y evidencias.</li>
+            <li>Flujo de revisión y aprobación.</li>
+            <li>Generación automática del documento BRS en Word o PDF.</li>
+            <li>Repositorio histórico y trazabilidad de versiones.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Alcance funcional</h3>
+          <ul>
+            <li>No interpreta información automáticamente.</li>
+            <li>No redacta contenido por sí solo.</li>
+            <li>Depende de la calidad de información ingresada por el usuario.</li>
+            <li>Permite estandarizar la estructura del BRS.</li>
+            <li>Reduce errores de formato y pérdida de información.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:22px;">
+        <div class="box">
+          <h3>Ventajas</h3>
+          <ul class="good">
+            <li>Mayor control interno de la información.</li>
+            <li>No se envían datos a proveedores externos.</li>
+            <li>Proceso ordenado, auditable y trazable.</li>
+            <li>Permite estandarizar los BRS por sistema, módulo o área.</li>
+            <li>Menor complejidad tecnológica frente a soluciones más avanzadas.</li>
+          </ul>
+        </div>
+        </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Factor</th>
+            <th>Evaluación</th>
+            <th>Comentario</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Seguridad</td><td><span class="badge low">Alta</span></td><td>La información permanece dentro de BDCAPITAL.</td></tr>
+          <tr><td>Costo inicial</td><td><span class="badge medium">Medio</span></td><td>Requiere desarrollo de aplicativo interno.</td></tr>
+          <tr><td>Costo operativo</td><td><span class="badge low">Bajo</span></td><td>No hay consumo de tokens ni licencias de IA.</td></tr>
+          <tr><td>Tiempo de implementación</td><td><span class="badge medium">Medio</span></td><td>Depende del alcance de formularios, plantillas y aprobaciones.</td></tr>
+          <tr><td>Escalabilidad</td><td><span class="badge medium">Media</span></td><td>Escala como sistema documental, pero no como asistente inteligente.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="demo-actions">
+        <a href="demo_opcion1.html" target="_blank" class="demo-btn secondary">Ver Demo de la Opción 1</a>
+      </div>
+    </section>
+
+    <section id="op2" class="panel">
+      <h2>Opción 2: Generador Interno de BRS vía APIs en la Nube</h2>
+      <p>Se desarrolla un aplicativo interno que consume APIs de proveedores de IA. El usuario trabaja desde una plataforma corporativa, pero el contexto se envía en segundo plano al proveedor.</p>
+
+      <div class="architecture">
+        Usuario → Portal BDCAPITAL → Motor Generador BRS → API IA Nube → Documento BRS
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Proveedor</th>
+            <th>Modelo referencial</th>
+            <th>Entrada USD / millón tokens</th>
+            <th>Salida USD / millón tokens</th>
+            <th>Ventana de contexto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>OpenAI</td><td>GPT-4.1</td><td>~2.00</td><td>~8.00</td><td>Hasta 1M tokens</td></tr>
+          <tr><td>Anthropic</td><td>Claude Sonnet</td><td>~3.00</td><td>~15.00</td><td>Hasta 200K tokens</td></tr>
+          <tr><td>Google</td><td>Gemini Pro</td><td>~1.25</td><td>~10.00</td><td>Hasta 1M tokens</td></tr>
+        </tbody>
+      </table>
+
+      <table>
+        <thead>
+          <tr><th>Tokens</th><th>Palabras aproximadas</th><th>Páginas aproximadas</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1,000</td><td>750 palabras</td><td>1.5 páginas</td></tr>
+          <tr><td>10,000</td><td>7,500 palabras</td><td>15 páginas</td></tr>
+          <tr><td>100,000</td><td>75,000 palabras</td><td>150 páginas</td></tr>
+        </tbody>
+      </table>
+
+      <div class="calculator">
+        <h3>Calculador estimado por páginas</h3>
+        <p>Permite estimar el costo de uso de IA en la nube considerando páginas de entrada, páginas de salida, modelo seleccionado y cantidad de consultas.</p>
+
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="aiModel">Proveedor / Modelo</label>
+            <select id="aiModel" onchange="calculateCost()">
+              <option value="openai_gpt41" data-input="2" data-output="8">OpenAI GPT-4.1</option>
+              <option value="anthropic_sonnet" data-input="3" data-output="15">Anthropic Claude Sonnet</option>
+              <option value="google_gemini" data-input="1.25" data-output="10">Google Gemini Pro</option>
+            </select>
+          </div>
+
+          <div class="calc-field">
+            <label for="inputPages">Páginas de entrada</label>
+            <input id="inputPages" type="number" min="0" value="50" oninput="calculateCost()" />
+          </div>
+
+          <div class="calc-field">
+            <label for="outputPages">Páginas de salida</label>
+            <input id="outputPages" type="number" min="0" value="10" oninput="calculateCost()" />
+          </div>
+
+          <div class="calc-field">
+            <label for="monthlyQueries">Consultas mensuales</label>
+            <input id="monthlyQueries" type="number" min="1" value="100" oninput="calculateCost()" />
+          </div>
+        </div>
+
+        <div class="calc-results">
+          <div class="calc-card">
+            <span>Tokens entrada</span>
+            <strong id="inputTokens">0</strong>
+          </div>
+          <div class="calc-card">
+            <span>Tokens salida</span>
+            <strong id="outputTokens">0</strong>
+          </div>
+          <div class="calc-card">
+            <span>Costo por consulta</span>
+            <strong id="costPerQuery">$0.00</strong>
+          </div>
+          <div class="calc-card">
+            <span>Costo mensual estimado</span>
+            <strong id="monthlyCost">$0.00</strong>
+          </div>
+        </div>
+
+        <p class="note">
+          Supuesto usado: 1 página ≈ 500 palabras ≈ 667 tokens. 
+          El costo es referencial y puede variar según modelo, proveedor, caché, descuentos, impuestos y condiciones comerciales.
+        </p>
+      </div>
+
+      <div class="demo-actions">
+        <a href="demo_opcion2.html" target="_blank" class="demo-btn secondary">Ver Demo de la Opción 2</a>
+      </div>
+    </section>
+
+    <section id="op3" class="panel">
+      <h2>Opción 3: Despliegue de Modelo LLM Local On-Premise</h2>
+      <p>Consiste en instalar un modelo de IA dentro de los servidores de BDCAPITAL. La información nunca sale de la empresa y se crea una API interna para generar BRS y futuros asistentes corporativos.</p>
+
+      <div class="architecture">
+        Usuarios internos → Portal Interno → API IA Local → LLM Local → Base Documental → BRS Generado
+      </div>
+
+      <h3>¿Qué son los parámetros?</h3>
+      <p>Los parámetros representan el tamaño y capacidad del modelo. A mayor cantidad de parámetros, usualmente mejora la comprensión y razonamiento, pero también aumenta el hardware requerido.</p>
+
+      <table>
+        <thead>
+          <tr><th>Tamaño</th><th>Parámetros</th><th>Equivalencia gerencial</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pequeño</td><td>3B - 4B</td><td>Practicante / asistente básico</td></tr>
+          <tr><td>Liviano</td><td>7B - 8B</td><td>Analista junior</td></tr>
+          <tr><td>Intermedio</td><td>13B - 14B</td><td>Analista semi senior</td></tr>
+          <tr><td>Medio avanzado</td><td>24B - 32B</td><td>Analista senior / consultor funcional</td></tr>
+          <tr><td>Avanzado</td><td>70B</td><td>Arquitecto funcional / consultor experto</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Modelos e infraestructura realista</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Modelo</th>
+            <th>Nivel</th>
+            <th>RAM</th>
+            <th>VRAM</th>
+            <th>CPU</th>
+            <th>Uso recomendado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Phi / Gemma 4B</td><td>Básico</td><td>16 GB</td><td>4-6 GB</td><td>4-8 cores</td><td>Pruebas y resúmenes</td></tr>
+          <tr><td>Llama 8B / Mistral 7B</td><td>Inicial</td><td>16-32 GB</td><td>8 GB</td><td>8 cores</td><td>Piloto de BRS</td></tr>
+          <tr><td>Qwen 14B / Gemma 27B</td><td>Intermedio</td><td>32-64 GB</td><td>12-16 GB</td><td>8-12 cores</td><td>BRS funcionales</td></tr>
+          <tr><td>Mistral Small 24B / Qwen 32B</td><td>Recomendado</td><td>64 GB</td><td>24 GB</td><td>12-16 cores</td><td>BRS complejos y reglas</td></tr>
+          <tr><td>Llama 70B / Qwen 72B</td><td>Avanzado</td><td>128 GB</td><td>48 GB+</td><td>16-24 cores</td><td>IA corporativa avanzada</td></tr>
+        </tbody>
+      </table>
+
+      <div class="recommendation">
+        <h2>Recomendación para BDCAPITAL</h2>
+        <p>La infraestructura propuesta ha sido dimensionada para una fase inicial de adopción corporativa, permitiendo atender los requerimientos actuales de generación de documentos BRS y dejando capacidad de crecimiento para futuras iniciativas de Inteligencia Artificial dentro de BDCAPITAL.</p>
+        <p>La arquitectura seleccionada permite escalar progresivamente mediante la actualización del modelo, ampliación de hardware o distribución de carga, sin necesidad de rediseñar la solución.</p>
+        <p><b>Modelo recomendado para fase inicial:</b> Mistral Small 24B o Qwen 32B cuantizado.</p>
+        <p><b>Hardware recomendado:</b> 64 GB RAM, GPU 24 GB VRAM, CPU 12 a 16 cores y SSD NVMe de 1 a 2 TB.</p>
+      </div>
+
+      <div class="demo-actions">
+        <a href="demo_opcion3.html" target="_blank" class="demo-btn secondary">Ver Demo de la Opción 3</a>
+      </div>
+    </section>
+
+    <section id="comparativo" class="panel">
+      <h2>Comparativo Ejecutivo de Alternativas</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Factor</th>
+            <th>Opción 1: Sistema Tradicional</th>
+            <th>Opción 2: APIs Nube</th>
+            <th>Opción 3: LLM Local</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Seguridad</td><td><span class="badge low">Alta</span></td><td><span class="badge medium">Media-Alta</span></td><td><span class="badge low">Muy Alta</span></td></tr>
+          <tr><td>Costo inicial</td><td>Medio</td><td>Medio-Alto</td><td>Medio</td></tr>
+          <tr><td>Costo operativo</td><td>Bajo</td><td>Alto por tokens</td><td>Bajo</td></tr>
+          <tr><td>Implementación</td><td>Media</td><td>Media</td><td>Media</td></tr>
+          <tr><td>Escalabilidad</td><td>Media</td><td>Alta</td><td>Muy alta</td></tr>
+          <tr><td>Recomendación</td><td>Base documental ordenada</td><td>Evolución hacia automatización avanzada</td><td><b>Objetivo estratégico</b></td></tr>
+        </tbody>
+      </table>
+
+      <div class="recommendation">
+        <h2>Conclusión Ejecutiva</h2>
+        <p>La Opción 3 es la alternativa más alineada al sector financiero, ya que protege la información sensible de BDCAPITAL, elimina costos por consumo de tokens y permite construir una plataforma corporativa reutilizable.</p>
+        <p>Se recomienda avanzar de forma progresiva: implementar una base documental estructurada, evaluar automatización con IA y consolidar como objetivo estratégico una solución local On-Premise con modelos 24B o 32B cuantizados.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Propuesta IA BRS - BDCAPITAL | Página interactiva generada para presentación ejecutiva
+  </footer>
+
+  <script>
+    function showPanel(id) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+
+      const tabs = document.querySelectorAll('.tab');
+      if (id === 'op1') tabs[0].classList.add('active');
+      if (id === 'op2') tabs[1].classList.add('active');
+      if (id === 'op3') tabs[2].classList.add('active');
+      if (id === 'comparativo') tabs[3].classList.add('active');
+
+      window.scrollTo({ top: 250, behavior: 'smooth' });
+      calculateCost();
+    }
+
+    function calculateCost() {
+      const select = document.getElementById('aiModel');
+      if (!select) return;
+
+      const selected = select.options[select.selectedIndex];
+      const inputPrice = parseFloat(selected.dataset.input);
+      const outputPrice = parseFloat(selected.dataset.output);
+
+      const inputPages = parseFloat(document.getElementById('inputPages').value || 0);
+      const outputPages = parseFloat(document.getElementById('outputPages').value || 0);
+      const monthlyQueries = parseFloat(document.getElementById('monthlyQueries').value || 0);
+
+      const tokensPerPage = 667;
+
+      const inputTokens = inputPages * tokensPerPage;
+      const outputTokens = outputPages * tokensPerPage;
+
+      const inputCost = (inputTokens / 1000000) * inputPrice;
+      const outputCost = (outputTokens / 1000000) * outputPrice;
+      const costPerQuery = inputCost + outputCost;
+      const monthlyCost = costPerQuery * monthlyQueries;
+
+      document.getElementById('inputTokens').textContent = Math.round(inputTokens).toLocaleString('es-PE');
+      document.getElementById('outputTokens').textContent = Math.round(outputTokens).toLocaleString('es-PE');
+      document.getElementById('costPerQuery').textContent = '$' + costPerQuery.toFixed(4);
+      document.getElementById('monthlyCost').textContent = '$' + monthlyCost.toFixed(2);
+    }
+
+    calculateCost();
+  </script>
+</body>
+</html>
